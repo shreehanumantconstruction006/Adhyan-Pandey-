@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Assi Ghat Dev Deepawali Boat Ride Booking</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background: linear-gradient(135deg, #1a0b2e 0%, #3b185f 50%, #a12568 100%); color: #fff; margin: 0; padding: 15px; min-height: 100vh; display: flex; justify-content: center; align-items: center; }
+    .card { background: rgba(255, 255, 255, 0.96); color: #222; width: 100%; max-width: 440px; border-radius: 18px; padding: 24px; box-shadow: 0 12px 30px rgba(0,0,0,0.35); }
+    .header { text-align: center; border-bottom: 2px solid #f3e5f5; padding-bottom: 14px; margin-bottom: 18px; }
+    .header h1 { font-size: 21px; color: #b71c1c; margin: 0 0 6px; }
+    .header p { font-size: 13px; color: #555; margin: 0; font-weight: 600; }
+    label { display: block; font-size: 13px; font-weight: 700; margin: 12px 0 5px; color: #333; }
+    input, select { width: 100%; padding: 11px 12px; border: 1.5px solid #ccc; border-radius: 10px; font-size: 15px; outline: none; transition: 0.2s; }
+    input:focus, select:focus { border-color: #d84315; }
+    .packages { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 6px; }
+    .pkg { border: 2px solid #e0e0e0; border-radius: 12px; padding: 10px 6px; text-align: center; cursor: pointer; background: #fafafa; transition: 0.2s; }
+    .pkg.active { border-color: #d84315; background: #fff3e0; box-shadow: 0 3px 10px rgba(216,67,21,0.15); }
+    .pkg-name { font-size: 12px; font-weight: 700; color: #444; }
+    .pkg-price { font-size: 16px; font-weight: 800; color: #d84315; margin-top: 3px; }
+    .total-box { background: #fff8e1; border: 1.5px dashed #ffb300; border-radius: 12px; padding: 12px; text-align: center; margin: 18px 0; }
+    .total-box span { font-size: 13px; color: #555; display: block; }
+    .total-box strong { font-size: 26px; color: #e65100; }
+    .qr-section { text-align: center; background: #f9f9f9; border-radius: 14px; padding: 16px; border: 1px solid #eee; }
+    .qr-section img { width: 190px; height: 190px; border-radius: 10px; border: 3px solid #fff; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+    .upi-id { font-size: 13px; font-weight: 700; color: #222; margin-top: 8px; }
+    .upi-apps { font-size: 11px; color: #666; margin-top: 3px; }
+    .btn { width: 100%; padding: 14px; border: none; border-radius: 12px; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 14px; display: block; text-align: center; text-decoration: none; }
+    .btn-upi { background: #5f259f; color: #fff; }
+    .btn-wa { background: #25D366; color: #fff; }
+    .note { font-size: 11px; color: #777; text-align: center; margin-top: 10px; line-height: 1.4; }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <div class="header">
+    <h1>🪔 Dev Deepawali Boat Ride</h1>
+    <p>📍 Assi Ghat, Varanasi (Kashi)</p>
+  </div>
+
+  <label>Aapka Pura Naam *</label>
+  <input type="text" id="custName" placeholder="Apna naam likhein..." required>
+
+  <label>Mobile / WhatsApp Number *</label>
+  <input type="tel" id="custPhone" placeholder="10 digit mobile number" maxlength="10" required>
+
+  <label>Package Chunein (Per Seat) *</label>
+  <div class="packages">
+    <div class="pkg active" onclick="selectPkg('Basic', 160, this)">
+      <div class="pkg-name">Basic</div>
+      <div class="pkg-price">₹160</div>
+    </div>
+    <div class="pkg" onclick="selectPkg('Platinum', 240, this)">
+      <div class="pkg-name">Platinum</div>
+      <div class="pkg-price">₹240</div>
+    </div>
+    <div class="pkg" onclick="selectPkg('Gold Premium', 360, this)">
+      <div class="pkg-name">Gold Premium</div>
+      <div class="pkg-price">₹360</div>
+    </div>
+  </div>
+
+  <label>Kitni Seats Chahiye? *</label>
+  <input type="number" id="seats" value="1" min="1" max="50" oninput="updateBooking()">
+
+  <div class="total-box">
+    <span>Kul Payment Rashi (Total Amount)</span>
+    <strong id="totalAmount">₹160</strong>
+  </div>
+
+  <div class="qr-section">
+    <div style="font-size:13px; font-weight:700; margin-bottom:8px; color:#333;">Scan & Pay via PhonePe / GPay / Paytm / Navi</div>
+    <img id="qrImage" src="" alt="UPI QR Code">
+    <div class="upi-id">DEEPAK PANDEY</div>
+    <div class="upi-apps">UPI ID: 8174022331@naviaxis</div>
+  </div>
+
+  <a id="upiPayLink" href="#" class="btn btn-upi">📱 Direct UPI App Se Pay Karein</a>
+  <button onclick="sendWhatsApp()" class="btn btn-wa">✅ Payment Karne Ke Baad WhatsApp Bhejein</button>
+
+  <div class="note">Payment karne ke baad screenshot ke saath WhatsApp par booking details bhejna zaroori hai.</div>
+</div>
+
+<script>
+  let selectedPkg = "Basic";
+  let pkgPrice = 160;
+  const upiId = "8174022331@naviaxis";
+  const payeeName = "DEEPAK PANDEY";
+  const ownerWhatsApp = "918174022331";
+
+  function selectPkg(name, price, el) {
+    selectedPkg = name;
+    pkgPrice = price;
+    document.querySelectorAll('.pkg').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+    updateBooking();
+  }
+
+  function updateBooking() {
+    let seats = parseInt(document.getElementById('seats').value) || 1;
+    if (seats < 1) seats = 1;
+    let total = seats * pkgPrice;
+    document.getElementById('totalAmount').innerText = "₹" + total;
+
+    let upiUrl = `upi://pay?pa=${upiId}&pn=${encodeURIComponent(payeeName)}&am=${total}&cu=INR&tn=${encodeURIComponent('Dev Deepawali Boat Booking')}`;
+    document.getElementById('upiPayLink').href = upiUrl;
+    
+    // Fixed QR Code API Link
+    document.getElementById('qrImage').src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiUrl)}`;
+  }
+
+  function sendWhatsApp() {
+    let name = document.getElementById('custName').value.trim();
+    let phone = document.getElementById('custPhone').value.trim();
+    let seats = document.getElementById('seats').value || 1;
+    let total = seats * pkgPrice;
+
+    if (!name || phone.length < 10) {
+      alert("Kripya apna sahi naam aur 10 digit mobile number bharein!");
+      return;
+    }
+
+    let msg = `*🪔 Assi Ghat Dev Deepawali Boat Booking*%0A%0A` +
+              `*Naam:* ${name}%0A` +
+              `*Mobile:* ${phone}%0A` +
+              `*Package:* ${selectedPkg} (₹${pkgPrice}/seat)%0A` +
+              `*Seats:* ${seats}%0A` +
+              `*Total Paid:* ₹${total}%0A%0A` +
+              `Maine UPI se payment kar diya hai, screenshot bhej raha/rahi hoon.`;
+
+    // Fixed WhatsApp Redirect Link
+    window.open(`https://wa.me/${ownerWhatsApp}?text=${msg}`, '_blank');
+  }
+
+  updateBooking();
+</script>
+
+</body>
+</html>
